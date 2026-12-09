@@ -58,7 +58,10 @@ jobs:
       - name: Installer e checksum SHA-256
         run: |
           mkdir -p dist
-          cp target/release/bundle/nsis/*-setup.exe dist/
+          # Nome senza spazi: GitHub li cambierebbe in punti e il .sha256 non corrisponderebbe più.
+          for f in target/release/bundle/nsis/*-setup.exe; do
+            cp "$f" "dist/$(basename "$f" | tr -d ' ')"
+          done
           cd dist
           for f in *-setup.exe; do sha256sum "$f" > "$f.sha256"; cat "$f.sha256"; done
 

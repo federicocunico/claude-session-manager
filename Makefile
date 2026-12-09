@@ -45,7 +45,7 @@ installer: deps ## Installer NSIS con csm-hook incluso, copiato in installers/
 	cd $(APP) && node scripts/stage-hook.mjs
 	$(TAURI) build --bundles nsis --config src-tauri/tauri.bundle.json $(VERSION_ARG)
 	@rm -rf $(INSTALLERS) && mkdir -p $(INSTALLERS)
-	@cp $(BUNDLE)/*-setup.exe $(INSTALLERS)/
+	@for f in $(BUNDLE)/*-setup.exe; do cp "$$f" "$(INSTALLERS)/$$(basename "$$f" | tr -d ' ')"; done
 	@cd $(INSTALLERS) && for f in *-setup.exe; do sha256sum "$$f" > "$$f.sha256"; done
 	@echo "Installer in $(INSTALLERS)/:"; ls -1 $(INSTALLERS)
 
