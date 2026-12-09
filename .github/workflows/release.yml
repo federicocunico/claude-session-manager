@@ -36,7 +36,8 @@ jobs:
       - name: Versione dal tag
         run: node app/scripts/stamp-version.mjs "$GITHUB_REF_NAME"
 
-      - uses: dtolnay/rust-toolchain@stable
+      # Stessa versione del rust-version del workspace: un nuovo stable non cambia i lint.
+      - uses: dtolnay/rust-toolchain@1.93
 
       - uses: Swatinem/rust-cache@v2
         with:
