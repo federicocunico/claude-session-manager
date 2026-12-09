@@ -1,0 +1,6 @@
+# Tutto il testo resta LF anche nei checkout Windows (core.autocrlf): il Makefile non
+# funziona con CRLF e rustfmt / svelte-check restano stabili tra macchine e CI.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
