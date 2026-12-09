@@ -1,0 +1,74 @@
+name: Release
+
+# Su ogni tag `vX.Y.Z` (o `vX.Y.Z-N`, pubblicato come pre-release) compila l'installer NSIS
+# di Windows, con csm-hook.exe incluso, e pubblica una GitHub Release con l'installer e il
+# suo checksum SHA-256. La versione viene dal tag: i manifest non vanno modificati prima.
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Versione dal tag
+        run: node app/scripts/stamp-version.mjs "$GITHUB_REF_NAME"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release
+
+      - name: Dipendenze del frontend
+        working-directory: app
+        run: npm ci
+
+      - name: Compila csm-hook (sidecar)
+        working-directory: app
+        run: node scripts/stage-hook.mjs
+
+      - name: Installer NSIS
+        working-directory: app
+        run: npx tauri build --ci --bundles nsis --config src-tauri/tauri.bundle.json
+
+      - name: Installer e checksum SHA-256
+        run: |
+          mkdir -p dist
+          cp target/release/bundle/nsis/*-setup.exe dist/
+          cd dist
+          for f in *-setup.exe; do sha256sum "$f" > "$f.sha256"; cat "$f.sha256"; done
+
+      - name: Crea la GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre=""
+          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Claude Session Manager $GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag $pre

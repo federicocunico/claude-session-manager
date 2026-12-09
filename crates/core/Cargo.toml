@@ -1,0 +1,18 @@
+[package]
+name = "csm-core"
+description = "Pure domain logic for Claude Session Manager (no Win32)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+base64.workspace = true
+ulid.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

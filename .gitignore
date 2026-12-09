@@ -1,0 +1,12 @@
+/target
+node_modules/
+/app/dist/
+/app/src-tauri/gen/
+*.log
+.DS_Store
+
+# Staged sidecar binaries (built by app/scripts/stage-hook.mjs)
+app/src-tauri/binaries/
+
+# Installer locali (make installer)
+installers/
