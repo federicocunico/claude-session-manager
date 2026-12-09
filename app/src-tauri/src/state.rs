@@ -3,8 +3,10 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64};
+use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 
+use csm_core::attach::ProbeCache;
 use csm_core::claude_files::{HistoryIndex, LiveSession};
 use csm_core::hook::HookState;
 use csm_core::layout::Layouts;
@@ -53,6 +55,13 @@ pub struct AppState {
     pub hotkey_error: Mutex<Option<String>>,
     /// Pending login restore proposal (count of projects), if any.
     pub restore_prompt: Mutex<Option<usize>>,
+    /// Wakes the thread that attaches windows of open sessions.
+    pub attach_tx: Mutex<Option<Sender<()>>>,
+    /// Console probe results per session process.
+    pub probe_cache: Mutex<ProbeCache>,
+    /// Projects whose session is in a window linked to another project:
+    /// project id → owner project id. Recomputed, never saved.
+    pub shared_windows: Mutex<BTreeMap<String, String>>,
 }
 
 /// Locks a mutex, recovering the data if a previous holder panicked.
@@ -88,6 +97,9 @@ impl AppState {
             warnings: Mutex::new(Vec::new()),
             hotkey_error: Mutex::new(None),
             restore_prompt: Mutex::new(None),
+            attach_tx: Mutex::new(None),
+            probe_cache: Mutex::new(ProbeCache::default()),
+            shared_windows: Mutex::new(BTreeMap::new()),
             paths,
         }
     }
@@ -170,6 +182,9 @@ pub struct ProjectView {
     pub placement: Option<csm_core::geometry::Rect>,
     /// Why the project cannot be launched, if it cannot.
     pub problem: Option<String>,
+    /// Title of the project whose window also hosts this project's session,
+    /// when that window cannot be linked to both.
+    pub shared_window_with: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -198,6 +213,7 @@ impl AppState {
     pub fn view(&self) -> StateView {
         let config = self.config();
         let windows = lock(&self.windows).clone();
+        let shared = lock(&self.shared_windows).clone();
         let (statuses, hooks, seen) = {
             let t = lock(&self.tracking);
             (t.statuses.clone(), t.hooks.clone(), t.seen.clone())
@@ -262,6 +278,11 @@ impl AppState {
                                 .map(|(r, _)| r)
                         }),
                     problem,
+                    shared_window_with: shared
+                        .get(&p.id)
+                        .filter(|_| !windows.contains_key(&p.id))
+                        .and_then(|owner| config.project(owner))
+                        .map(|o| o.title.clone()),
                 }
             })
             .collect();

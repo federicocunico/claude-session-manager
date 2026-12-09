@@ -46,6 +46,37 @@ Già verificato (2026-12-09, build di debug): avvio, finestra principale vuota e
 | 12.1–12.4 | Riordino col trascinamento (e Alt+frecce), aggiunta trascinando cartelle, modifica, rimozione, importazioni, impostazioni che restano dopo il riavvio dell'app | da fare |
 | 13.1–13.3 | Scenario completo con riavvio, footprint dopo un'ora con 10 sessioni, installazione e disinstallazione | da fare |
 
+## Aggancio delle sessioni aperte (modifica `attach-open-sessions`)
+
+**Prova senza Claude.** Crea un profilo di prova con `configDir` in una cartella temporanea. Apri delle PowerShell in Windows Terminal e scrivi a mano un file `sessions/<pid>.json` per ognuna, con questi campi:
+- `pid`;
+- `sessionId`;
+- `cwd`;
+- `procStart`, uguale a `(Get-Process -Id <pid>).StartTime.ToFileTimeUtc()`;
+- `kind: "interactive"`.
+
+**Comando della PowerShell finta.** Non usare `;` nel comando passato a `wt`, perché `wt` lo interpreta come separatore e apre una scheda in più. Fai uscire le PowerShell con codice 0: con un altro codice Windows Terminal lascia la scheda aperta.
+
+**Prova della sola sonda.** `target/debug/claude-session-manager.exe --console-host <pid>…` stampa `{"<pid>": hwnd | null}`.
+
+**Accanto all'app installata.** La build di sviluppo deve usare un altro identificativo, altrimenti il single-instance la chiude. Avviala con `npx tauri dev --config '{"identifier":"io.github.csm.sessionmanager.dev"}'` e `CSM_DATA_DIR` su una cartella di prova.
+
+| Verifica | Esito (2026-12-09, build di debug) |
+|---|---|
+| Avvio dell'app con 2 sessioni Claude vere aperte a mano e importate: entrambe le finestre collegate, `layouts.json` con 2 piazzamenti | ✅ log `2 by session` |
+| Riavvio dell'app: le finestre tornano collegate senza rilanciare nulla | ✅ (anche con 4 sessioni) |
+| Sessione aperta con l'app già avviata: finestra collegata entro 5 s | ✅ nello stesso secondo |
+| Due sessioni come schede della stessa finestra: una collegata, l'altra con la nota "La sessione è in una scheda della finestra di …"; la sessione condivisa viene risondata ogni 10 s | ✅ |
+| Scheda condivisa chiusa e riaperta in una finestra propria: la nota sparisce e la nuova finestra viene collegata | ✅ in 3 s |
+| Sonda in build release (`--console-host`): stessi HWND della build di debug | ✅ |
+| **Trascinare** una scheda condivisa in una finestra nuova (non si può fare da script): entro 10 s la nota sparisce e la finestra viene collegata | da fare |
+| "Importa sessioni aperte" con 2 sessioni: chiuso il dialogo, le righe hanno la finestra collegata e "Salva layout ora" non risponde "Nessuna finestra di sessione aperta" | da fare |
+| Sessione nel terminale integrato di VS Code: risulta in esecuzione, senza finestra collegata e senza errori | da fare |
+| Durante l'aggancio il contenuto del terminale, il titolo della scheda e l'input della sessione restano invariati | da fare |
+| Dopo un aggiornamento importante di Windows Terminal: `--console-host` restituisce ancora le finestre giuste | da rifare a ogni aggiornamento |
+
+**Limite noto.** Se una sessione esce con un errore, Windows Terminal può lasciare aperta la scheda ("processo terminato"). Finché quella finestra resta aperta, il progetto rimane collegato a lei, e una nuova sessione aperta altrove non viene agganciata. Lo stesso vale per le sessioni avviate dall'app.
+
 ## Footprint (13.2, misura parziale)
 
 Build release (`tauri build`), 5 progetti registrati, **nessuna sessione avviata dall'app**, misura dopo ~40 s (non dopo un'ora con 10 sessioni come chiede il task). Memoria privata sommata su `csm.exe` e tutti i processi WebView2 figli; il working set non è sommabile (pagine condivise contate più volte).

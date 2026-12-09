@@ -509,7 +509,7 @@ dependencies = [
 
 [[package]]
 name = "claude-session-manager"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "csm-core",
@@ -647,7 +647,7 @@ dependencies = [
 
 [[package]]
 name = "csm-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "log",
@@ -660,7 +660,7 @@ dependencies = [
 
 [[package]]
 name = "csm-hook"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "csm-core",
  "serde_json",
@@ -669,7 +669,7 @@ dependencies = [
 
 [[package]]
 name = "csm-win"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "csm-core",
  "log",

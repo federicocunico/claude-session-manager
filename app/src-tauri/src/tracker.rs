@@ -137,6 +137,9 @@ pub fn start(state: Arc<AppState>) {
                 if refresh(&state) {
                     state.notify_changed();
                 }
+                if crate::windows_svc::attach_needed(&state) {
+                    crate::windows_svc::request_attach(&state);
+                }
                 // Wait for a file event or the periodic tick, then debounce a
                 // burst of events (atomic writes produce several).
                 if rx.recv_timeout(REFRESH_EVERY).is_ok() {

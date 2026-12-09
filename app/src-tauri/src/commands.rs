@@ -341,6 +341,9 @@ pub fn import_projects(state: S, items: Vec<ImportItem>) -> Result<AddResult, St
         }
     }
     state.save_seen();
+    // Link the imported sessions' windows right away.
+    crate::tracker::refresh(&state);
+    crate::windows_svc::request_attach(&state);
     Ok(r)
 }
 

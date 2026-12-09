@@ -5,6 +5,7 @@ App desktop per Windows che rende il riavvio del PC indolore quando si lavora co
 - tiene un **elenco di progetti** (cartella, titolo, colore, profilo `personal`/`work`), ognuno abilitabile e disabilitabile;
 - apre ogni sessione in una **finestra di Windows Terminal dedicata**, con titolo fisso, e **riprende la conversazione giusta** (`claude --resume <id>`);
 - **ricorda posizione, dimensione e monitor** di ogni finestra, anche con più schermi a DPI diversi, e li ripristina;
+- **aggancia le sessioni aperte a mano**: se Claude gira in una cartella registrata, l'app trova da sola la sua finestra di Windows Terminal (dal processo della sessione, non dal titolo) e ne salva la posizione. Se la sessione è in una scheda di una finestra già collegata a un altro progetto, o fuori da Windows Terminal, resta "Collega una finestra aperta…";
 - al login propone dalla tray **"Ripristinare N sessioni?"**;
 - mostra lo **stato** di ogni sessione (chiusa / al lavoro / in attesa) e offre un **selettore rapido** globale (`Ctrl+Alt+Space`).
 

@@ -322,6 +322,12 @@
                 <div class="title">{p.title}</div>
                 <div class="path mono muted" title={p.path}>{p.path}</div>
                 {#if p.problem}<div class="problem">{p.problem}</div>{/if}
+                {#if p.sharedWindowWith}
+                  <div class="shared muted">
+                    La sessione è in una scheda della finestra di {p.sharedWindowWith}.
+                    <button class="inline" onclick={() => link(p)}>Collega un'altra finestra</button>
+                  </div>
+                {/if}
               </div>
               <span class="profile muted">{profileName(p.profileId)}</span>
               <span class="status" title={p.lastSessionId ? `Ultima sessione ${p.lastSessionId}` : undefined}>
@@ -423,6 +429,11 @@
   .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .path { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .problem { color: var(--danger); font-size: 12px; }
+  .shared { font-size: 12px; }
+  .shared .inline {
+    border: 0; background: none; padding: 0; font: inherit; color: var(--ink);
+    text-decoration: underline; cursor: pointer;
+  }
   .profile { font-size: 12.5px; }
   .status { display: flex; align-items: center; gap: 7px; font-size: 12.5px; white-space: nowrap; }
   .actions { display: flex; gap: 4px; justify-content: flex-end; }

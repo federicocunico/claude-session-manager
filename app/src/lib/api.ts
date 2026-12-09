@@ -16,6 +16,7 @@ export interface Project {
   profileId: string; extraArgs: string[]; resume: ResumeStrategy;
   status: SessionStatus; windowOpen: boolean; lastSessionId: string | null;
   hasLayout: boolean; placement: Rect | null; problem: string | null;
+  sharedWindowWith: string | null;
 }
 
 export interface Profile {

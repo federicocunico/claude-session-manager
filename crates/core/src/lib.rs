@@ -3,6 +3,7 @@
 //! Everything in this crate is platform-independent and unit-tested; Win32
 //! interaction lives in `csm-win`.
 
+pub mod attach;
 pub mod claude_files;
 pub mod geometry;
 pub mod hook;
